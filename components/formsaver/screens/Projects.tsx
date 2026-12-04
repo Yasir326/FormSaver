@@ -1,34 +1,34 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import AddRounded from '@mui/icons-material/AddRounded';
 import LanguageOutlined from '@mui/icons-material/LanguageOutlined';
 import SmartphoneOutlined from '@mui/icons-material/SmartphoneOutlined';
+import { useLocalStorage } from '@/lib/hooks/use-local-storage';
 import { initialProjects } from '../data';
 import { DemoNotice, PageHeading, StatusPill } from '../ui';
 
 type Project = typeof initialProjects[number];
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const { value: projects, setValue: setProjects } = useLocalStorage<Project[]>('formsaver-demo-projects', initialProjects);
   const [dialog, setDialog] = useState(false);
   const [name, setName] = useState('');
   const [domain, setDomain] = useState('');
   const [platform, setPlatform] = useState('Web');
   const [notice, setNotice] = useState('');
-  useEffect(() => { try { const saved = localStorage.getItem('formsaver-demo-projects'); if (saved) setProjects(JSON.parse(saved)); } catch {} }, []);
   function addProject() {
     if (!name.trim()) return;
     const next:Project = {id: String(Date.now()),name:name.trim(),domain:domain.trim() || 'Not configured',platform,forms:0,status:'Pending'};
-    setProjects(old => {const updated=[next,...old]; localStorage.setItem('formsaver-demo-projects',JSON.stringify(updated));return updated;});
+    setProjects([next, ...projects]);
     setDialog(false);setName('');setDomain('');setPlatform('Web');setNotice('Demo project added locally. Connect Supabase to save it for real.');
   }
   return <>
     <PageHeading title="Projects" subtitle="Manage the websites and mobile apps using FormSaver." action={<Button variant="contained" startIcon={<AddRounded/>} onClick={()=>setDialog(true)}>New project</Button>} />
-    <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{mb:2}}><DemoNotice/><Typography color="text.secondary" variant="body2">{projects.length} projects</Typography></Stack>
+    <Stack direction="row" sx={{alignItems:'center',justifyContent:'space-between',mb:2}}><DemoNotice/><Typography color="text.secondary" variant="body2">{projects.length} projects</Typography></Stack>
     <Card><CardContent sx={{px:0,py:0,'&:last-child':{pb:0}}}><TableContainer sx={{overflowX:'auto'}}><Table sx={{minWidth:650}}><TableHead><TableRow><TableCell sx={{pl:3}}>Project</TableCell><TableCell>Platform</TableCell><TableCell>Forms</TableCell><TableCell>Status</TableCell><TableCell align="right" sx={{pr:3}}>Next step</TableCell></TableRow></TableHead><TableBody>
-    {projects.map(p=><TableRow key={p.id} hover><TableCell sx={{pl:3}}><Stack direction="row" spacing={1.5} alignItems="center"><Box sx={{width:38,height:38,display:'grid',placeItems:'center',bgcolor:'#EFF6F3',color:'primary.main',borderRadius:1.5}}>{p.platform==='Web'?<LanguageOutlined/>:<SmartphoneOutlined/>}</Box><Box><Typography fontWeight={700} fontSize={13}>{p.name}</Typography><Typography fontSize={12} color="text.secondary">{p.domain}</Typography></Box></Stack></TableCell><TableCell>{p.platform}</TableCell><TableCell>{p.forms}</TableCell><TableCell><StatusPill status={p.status}/></TableCell><TableCell align="right" sx={{pr:3}}><Button component={Link} href="/app/integrations" size="small">View setup</Button></TableCell></TableRow>)}
+    {projects.map(p=><TableRow key={p.id} hover><TableCell sx={{pl:3}}><Stack direction="row" spacing={1.5} sx={{alignItems:'center'}}><Box sx={{width:38,height:38,display:'grid',placeItems:'center',bgcolor:'#EFF6F3',color:'primary.main',borderRadius:1.5}}>{p.platform==='Web'?<LanguageOutlined/>:<SmartphoneOutlined/>}</Box><Box><Typography sx={{fontWeight:700,fontSize:13}}>{p.name}</Typography><Typography color="text.secondary" sx={{fontSize:12}}>{p.domain}</Typography></Box></Stack></TableCell><TableCell>{p.platform}</TableCell><TableCell>{p.forms}</TableCell><TableCell><StatusPill status={p.status}/></TableCell><TableCell align="right" sx={{pr:3}}><Button component={Link} href="/app/integrations" size="small">View setup</Button></TableCell></TableRow>)}
     </TableBody></Table></TableContainer></CardContent></Card>
     <Dialog open={dialog} onClose={()=>setDialog(false)} fullWidth maxWidth="sm"><DialogTitle sx={{fontWeight:750}}>Add a project</DialogTitle><DialogContent><Typography variant="body2" color="text.secondary" sx={{mb:3}}>A project represents one website or mobile application. This demo stores new projects only in your browser.</Typography><Stack spacing={2}>
       <TextField label="Project name" placeholder="e.g. Customer portal" required value={name} onChange={e=>setName(e.target.value)} autoFocus />
