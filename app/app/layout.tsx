@@ -1,21 +1,18 @@
-import type { Metadata } from 'next';
-import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
-import AppThemeProvider from '@/components/formsaver/AppThemeProvider';
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import AppShell from "@/components/formsaver/AppShell";
 
-export const metadata: Metadata = {
-  title: 'FormSaver — Form monitoring and recovery',
-  description: 'Track form health, keep visitors from losing progress and understand failed submissions.',
-};
+export default async function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.getClaims();
 
-// Merge this layout with your existing Supabase root layout rather than replacing auth providers.
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return (
-    <html lang="en">
-      <body>
-        <AppRouterCacheProvider options={{ enableCssLayer: true }}>
-          <AppThemeProvider>{children}</AppThemeProvider>
-        </AppRouterCacheProvider>
-      </body>
-    </html>
-  );
+  if (error || !data?.claims) {
+    redirect("/auth/login");
+  }
+
+  return <AppShell>{children}</AppShell>;
 }
