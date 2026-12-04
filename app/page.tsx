@@ -8,16 +8,14 @@ import CheckCircleOutlineRounded from '@mui/icons-material/CheckCircleOutlineRou
 import AutoFixHighOutlined from '@mui/icons-material/AutoFixHighOutlined';
 import ErrorOutlineRounded from '@mui/icons-material/ErrorOutlineRounded';
 import QueryStatsOutlined from '@mui/icons-material/QueryStatsOutlined';
-import { useState } from 'react';
-import { useEffect } from 'react';
+import { useLocalStorage } from '@/lib/hooks/use-local-storage';
+
+const emptyFields = { company: '', message: '' };
 
 export default function MarketingHome() {
-  const [fields, setFields] = useState({ company: '', message: '' });
-  const [restored, setRestored] = useState(false);
-  const [ready, setReady] = useState(false);
-  useEffect(() => { try { const cached = localStorage.getItem('formsaver-public-demo'); if (cached) { setFields(JSON.parse(cached)); setRestored(true); } } catch { } setReady(true); }, []);
-  useEffect(() => { if (ready) try { localStorage.setItem('formsaver-public-demo', JSON.stringify(fields)); } catch { } }, [fields, ready]);
-  function clear() { setFields({ company: '', message: '' }); setRestored(false); try { localStorage.removeItem('formsaver-public-demo'); } catch { } }
+  const { value: fields, setValue: setFields, remove, hasSaved } = useLocalStorage('formsaver-public-demo', emptyFields);
+  const restored = hasSaved && (!!fields.company || !!fields.message);
+  function clear() { remove(); }
   return <Box sx={{ minHeight: '100vh', bgcolor: '#F6F8F7' }}>
     <Box sx={{ borderBottom: '1px solid #E1E8E5', bgcolor: '#FFF' }}><Container maxWidth="lg"><Stack direction="row" sx={{ height: 76, alignItems: 'center', justifyContent: 'space-between' }}>
       <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><Box sx={{ bgcolor: '#0F766E', width: 36, height: 36, borderRadius: 1.3, display: 'grid', placeItems: 'center', color: '#fff' }}><LayersOutlined /></Box><Typography sx={{ fontWeight: 800, fontSize: 19, letterSpacing: '-.045em' }}>FormSaver</Typography></Stack>

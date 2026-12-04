@@ -1,27 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
-import { Box, Button, Card, CardContent, Chip, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Box, Button, Card, CardContent, Dialog, DialogActions, DialogContent, DialogTitle, FormControl, InputLabel, MenuItem, Select, Snackbar, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import AddRounded from '@mui/icons-material/AddRounded';
 import LanguageOutlined from '@mui/icons-material/LanguageOutlined';
 import SmartphoneOutlined from '@mui/icons-material/SmartphoneOutlined';
+import { useLocalStorage } from '@/lib/hooks/use-local-storage';
 import { initialProjects } from '../data';
 import { DemoNotice, PageHeading, StatusPill } from '../ui';
 
 type Project = typeof initialProjects[number];
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>(initialProjects);
+  const { value: projects, setValue: setProjects } = useLocalStorage<Project[]>('formsaver-demo-projects', initialProjects);
   const [dialog, setDialog] = useState(false);
   const [name, setName] = useState('');
   const [domain, setDomain] = useState('');
   const [platform, setPlatform] = useState('Web');
   const [notice, setNotice] = useState('');
-  useEffect(() => { try { const saved = localStorage.getItem('formsaver-demo-projects'); if (saved) setProjects(JSON.parse(saved)); } catch {} }, []);
   function addProject() {
     if (!name.trim()) return;
     const next:Project = {id: String(Date.now()),name:name.trim(),domain:domain.trim() || 'Not configured',platform,forms:0,status:'Pending'};
-    setProjects(old => {const updated=[next,...old]; localStorage.setItem('formsaver-demo-projects',JSON.stringify(updated));return updated;});
+    setProjects([next, ...projects]);
     setDialog(false);setName('');setDomain('');setPlatform('Web');setNotice('Demo project added locally. Connect Supabase to save it for real.');
   }
   return <>

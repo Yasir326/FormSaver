@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Alert, Box, Button, Card, CardContent, Divider, FormControlLabel, Stack, Switch, TextField, Typography } from '@mui/material';
+import { Alert, Box, Button, Card, CardContent, Divider, FormControlLabel, Switch, TextField, Typography } from '@mui/material';
 import { DemoNotice, PageHeading } from '../ui';
 
 export default function Settings() {

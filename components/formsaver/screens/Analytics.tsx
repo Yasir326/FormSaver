@@ -1,6 +1,6 @@
 'use client';
 
-import { Box, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
+import { Box, Chip, Stack, Typography } from '@mui/material';
 import { weeklyTrend } from '../data';
 import { DemoNotice, MetricCard, PageHeading, SectionCard } from '../ui';
 
