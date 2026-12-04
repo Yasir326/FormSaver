@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v16-appRouter';
 import AppThemeProvider from '@/components/formsaver/AppThemeProvider';
 
+
 export const metadata: Metadata = {
   title: 'FormSaver — Form monitoring and recovery',
   description: 'Track form health, keep visitors from losing progress and understand failed submissions.',
