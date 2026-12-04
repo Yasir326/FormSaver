@@ -11,7 +11,7 @@ import { DemoNotice, MetricCard, PageHeading, SectionCard, StatusPill } from '..
 export default function Overview() {
   return <>
     <PageHeading title="Overview" subtitle="Monitor form performance and recover interrupted journeys." action={<Button component={Link} href="/app/projects" variant="contained" startIcon={<AddRounded />}>Add project</Button>} />
-    <Stack direction={{xs:'column',md:'row'}} spacing={1.5} sx={{ mb:3 }} justifyContent="space-between" alignItems={{xs:'flex-start',md:'center'}}>
+    <Stack direction={{xs:'column',md:'row'}} spacing={1.5} sx={{ mb:3, justifyContent:'space-between', alignItems:{xs:'flex-start',md:'center'} }}>
       <DemoNotice />
       <Typography variant="body2" color="text.secondary">Last 7 days · Sample metrics</Typography>
     </Stack>
@@ -23,10 +23,10 @@ export default function Overview() {
     </Box>
     <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',lg:'minmax(0,1.7fr) minmax(275px,1fr)'},gap:2.2,mb:3}}>
       <SectionCard title="Form activity" subtitle="Starts compared with successful submissions" action={<Chip size="small" label="7 days" variant="outlined" />}>
-        <Stack direction="row" spacing={2.5} mb={2}><Stack direction="row" spacing={.8} alignItems="center"><Box sx={{width:10,height:10,borderRadius:.5,bgcolor:'#0F766E'}}/><Typography variant="caption">Starts</Typography></Stack><Stack direction="row" spacing={.8} alignItems="center"><Box sx={{width:10,height:10,borderRadius:.5,bgcolor:'#9FD3C7'}}/><Typography variant="caption">Submissions</Typography></Stack></Stack>
+        <Stack direction="row" spacing={2.5} sx={{mb:2}}><Stack direction="row" spacing={.8} sx={{alignItems:'center'}}><Box sx={{width:10,height:10,borderRadius:.5,bgcolor:'#0F766E'}}/><Typography variant="caption">Starts</Typography></Stack><Stack direction="row" spacing={.8} sx={{alignItems:'center'}}><Box sx={{width:10,height:10,borderRadius:.5,bgcolor:'#9FD3C7'}}/><Typography variant="caption">Submissions</Typography></Stack></Stack>
         <Box sx={{height:240,display:'flex',alignItems:'flex-end',justifyContent:'space-around',gap:1,borderBottom:'1px solid #DCE6E2',pt:1}}>
           {weeklyTrend.map(t=><Stack key={t.day} spacing={1} sx={{height:'100%',alignItems:'center',justifyContent:'flex-end',flex:1}}>
-            <Stack direction="row" alignItems="flex-end" spacing={.4} sx={{height:'100%',width:'100%',justifyContent:'center'}}>
+            <Stack direction="row" spacing={.4} sx={{alignItems:'flex-end',height:'100%',width:'100%',justifyContent:'center'}}>
               <Box title={`${t.day}: ${t.starts} starts`} sx={{width:'30%',height:`${t.starts}%`,minWidth:9,bgcolor:'#0F766E',borderRadius:'4px 4px 0 0'}} />
               <Box title={`${t.day}: ${t.submissions} submissions`} sx={{width:'30%',height:`${t.submissions}%`,minWidth:9,bgcolor:'#9FD3C7',borderRadius:'4px 4px 0 0'}} />
             </Stack><Typography color="text.secondary" sx={{fontSize:11}}>{t.day}</Typography>
@@ -35,8 +35,8 @@ export default function Overview() {
       </SectionCard>
       <SectionCard title="Form health" subtitle="Current status across your projects">
         <Stack spacing={2.5} sx={{pt:.5}}>
-          <Box><Stack direction="row" justifyContent="space-between" mb={1}><Typography fontWeight={650} fontSize={13}>Healthy forms</Typography><Typography fontWeight={700} fontSize={13}>3 of 5</Typography></Stack><LinearProgress variant="determinate" value={60} color="success" sx={{height:8,borderRadius:10,bgcolor:'#E6F2EC'}} /></Box>
-          <Box><Stack direction="row" justifyContent="space-between" mb={1}><Typography fontWeight={650} fontSize={13}>Forms needing attention</Typography><Typography fontWeight={700} fontSize={13}>2 of 5</Typography></Stack><LinearProgress variant="determinate" value={40} color="warning" sx={{height:8,borderRadius:10,bgcolor:'#F8EFD9'}} /></Box>
+          <Box><Stack direction="row" sx={{justifyContent:'space-between',mb:1}}><Typography sx={{fontWeight:650,fontSize:13}}>Healthy forms</Typography><Typography sx={{fontWeight:700,fontSize:13}}>3 of 5</Typography></Stack><LinearProgress variant="determinate" value={60} color="success" sx={{height:8,borderRadius:10,bgcolor:'#E6F2EC'}} /></Box>
+          <Box><Stack direction="row" sx={{justifyContent:'space-between',mb:1}}><Typography sx={{fontWeight:650,fontSize:13}}>Forms needing attention</Typography><Typography sx={{fontWeight:700,fontSize:13}}>2 of 5</Typography></Stack><LinearProgress variant="determinate" value={40} color="warning" sx={{height:8,borderRadius:10,bgcolor:'#F8EFD9'}} /></Box>
           <Alert severity="warning" variant="outlined" sx={{fontSize:12}}>2 forms have elevated submission errors in this demo.</Alert>
           <Button component={Link} href="/app/alerts" size="small" endIcon={<ArrowForwardRounded />} sx={{alignSelf:'flex-start',px:0}}>Review alerts</Button>
         </Stack>
@@ -45,11 +45,11 @@ export default function Overview() {
     <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',xl:'minmax(0,1.7fr) minmax(280px,1fr)'},gap:2.2}}>
       <SectionCard title="Tracked forms" subtitle="Performance of your most active forms" action={<Button component={Link} href="/app/forms" size="small" endIcon={<ArrowForwardRounded />}>View all</Button>}>
         <TableContainer sx={{overflowX:'auto'}}><Table size="small" sx={{minWidth:520}}><TableHead><TableRow><TableCell>Form</TableCell><TableCell>Starts</TableCell><TableCell>Completion</TableCell><TableCell>Health</TableCell></TableRow></TableHead><TableBody>
-          {forms.slice(0,4).map(f=><TableRow key={f.id} hover><TableCell><Typography fontSize={13} fontWeight={700}>{f.name}</Typography><Typography variant="caption" color="text.secondary">{f.project}</Typography></TableCell><TableCell>{f.starts.toLocaleString()}</TableCell><TableCell>{Math.round(f.submissions/f.starts*100)}%</TableCell><TableCell><StatusPill status={f.health}/></TableCell></TableRow>)}
+          {forms.slice(0,4).map(f=><TableRow key={f.id} hover><TableCell><Typography sx={{fontSize:13,fontWeight:700}}>{f.name}</Typography><Typography variant="caption" color="text.secondary">{f.project}</Typography></TableCell><TableCell>{f.starts.toLocaleString()}</TableCell><TableCell>{Math.round(f.submissions/f.starts*100)}%</TableCell><TableCell><StatusPill status={f.health}/></TableCell></TableRow>)}
         </TableBody></Table></TableContainer>
       </SectionCard>
       <SectionCard title="Recent alerts" subtitle="Items that may need review" action={<Button component={Link} href="/app/alerts" size="small">View all</Button>}>
-        <Stack spacing={2}>{initialAlerts.slice(0,3).map(a=><Stack key={a.id} direction="row" spacing={1.3} alignItems="flex-start"><ErrorOutlineRounded sx={{fontSize:19,color:a.severity==='Critical'?'error.main':'warning.main',mt:.1}}/><Box><Typography fontSize={13} fontWeight={650}>{a.title}</Typography><Typography fontSize={12} color="text.secondary">{a.project} · {a.time}</Typography></Box></Stack>)}</Stack>
+        <Stack spacing={2}>{initialAlerts.slice(0,3).map(a=><Stack key={a.id} direction="row" spacing={1.3} sx={{alignItems:'flex-start'}}><ErrorOutlineRounded sx={{fontSize:19,color:a.severity==='Critical'?'error.main':'warning.main',mt:.1}}/><Box><Typography sx={{fontSize:13,fontWeight:650}}>{a.title}</Typography><Typography color="text.secondary" sx={{fontSize:12}}>{a.project} · {a.time}</Typography></Box></Stack>)}</Stack>
       </SectionCard>
     </Box>
   </>;

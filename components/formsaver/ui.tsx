@@ -4,7 +4,7 @@ import { Box, Card, CardContent, Chip, Divider, Stack, Typography } from '@mui/m
 import type { ReactNode } from 'react';
 
 export function PageHeading({ title, subtitle, action }: { title: string; subtitle: string; action?: ReactNode }) {
-  return <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} alignItems={{ xs: 'flex-start', sm: 'center' }} justifyContent="space-between" mb={3}>
+  return <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{alignItems:{xs:'flex-start',sm:'center'},justifyContent:'space-between',mb:3}}>
     <Box><Typography variant="h4">{title}</Typography><Typography color="text.secondary" sx={{ mt: .7 }}>{subtitle}</Typography></Box>
     {action}
   </Stack>;
@@ -12,7 +12,7 @@ export function PageHeading({ title, subtitle, action }: { title: string; subtit
 
 export function SectionCard({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) {
   return <Card><CardContent sx={{ p: 3, '&:last-child': { pb: 3 } }}>
-    <Stack direction="row" spacing={2} alignItems="center" justifyContent="space-between" mb={2.5}>
+    <Stack direction="row" spacing={2} sx={{alignItems:'center',justifyContent:'space-between',mb:2.5}}>
       <Box><Typography variant="h6">{title}</Typography>{subtitle && <Typography variant="body2" color="text.secondary">{subtitle}</Typography>}</Box>
       {action}
     </Stack><Divider sx={{ mb: 2.5 }} />{children}
