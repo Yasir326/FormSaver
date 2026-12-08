@@ -1,3 +1,6 @@
+/* Keep MUI after Tailwind base so outlined inputs keep padding/borders. */
+@layer theme, base, mui, components, utilities;
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

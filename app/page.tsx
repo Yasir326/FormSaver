@@ -1,8 +1,8 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { Alert, Box, Button, Chip, Container, Paper, Stack, TextField, Typography } from '@mui/material';
-import LayersOutlined from '@mui/icons-material/LayersOutlined';
 import ArrowForwardRounded from '@mui/icons-material/ArrowForwardRounded';
 import CheckCircleOutlineRounded from '@mui/icons-material/CheckCircleOutlineRounded';
 import AutoFixHighOutlined from '@mui/icons-material/AutoFixHighOutlined';
@@ -18,7 +18,7 @@ export default function MarketingHome() {
   function clear() { remove(); }
   return <Box sx={{ minHeight: '100vh', bgcolor: '#F6F8F7' }}>
     <Box sx={{ borderBottom: '1px solid #E1E8E5', bgcolor: '#FFF' }}><Container maxWidth="lg"><Stack direction="row" sx={{ height: 76, alignItems: 'center', justifyContent: 'space-between' }}>
-      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><Box sx={{ bgcolor: '#0F766E', width: 36, height: 36, borderRadius: 1.3, display: 'grid', placeItems: 'center', color: '#fff' }}><LayersOutlined /></Box><Typography sx={{ fontWeight: 800, fontSize: 19, letterSpacing: '-.045em' }}>FormSaver</Typography></Stack>
+      <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}><Box sx={{ width: 36, height: 36, display: 'grid', placeItems: 'center', flexShrink: 0 }}><Image src="/brand/formsaver-mark.png" alt="FormSaver" width={36} height={36} style={{ objectFit: 'contain' }} /></Box><Typography sx={{ fontWeight: 800, fontSize: 19, letterSpacing: '-.045em' }}>FormSaver</Typography></Stack>
       <Button component={Link} href="/app" variant="contained" endIcon={<ArrowForwardRounded />}>Open dashboard</Button>
     </Stack></Container></Box>
     <Container maxWidth="lg" sx={{ py: { xs: 7, md: 10 } }}>
