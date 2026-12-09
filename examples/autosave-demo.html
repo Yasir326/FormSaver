@@ -21,7 +21,7 @@
 <body>
   <main>
     <h1>Contact form - separate website</h1>
-    <p>Type a name and message, then refresh this page. FormSaver should restore them.</p>
+    <p>Type a name and message, then refresh this page. FormSaver should restore them. With the analytics migration applied and project domain set to localhost, the Overview dashboard should also show events.</p>
     <p class="note">The test page runs on port 4173; FormSaver runs on 3000. Drafts remain in this website's localStorage, not in Supabase. Use non-sensitive test data only.</p>
     <form id="contact-form" data-formsaver>
       <label for="name">Name</label>
@@ -52,7 +52,8 @@
       var draft = window.FormSaver.attach(form, {
         formKey: "contact-demo",
         allowedFields: ["name", "message"],
-        retentionDays: 7
+        retentionDays: 7,
+        reportEvents: true // Only event types, project key, form key (no answers)
       });
       if (status.textContent === "Loading SDK...") status.textContent = "Ready - type to autosave.";
       form.addEventListener("submit", function (event) {
