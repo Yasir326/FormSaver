@@ -1,6 +1,10 @@
+import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import AppShell from "@/components/formsaver/AppShell";
+
+// Auth-gated shell reads cookies + pathname; allow per-request render.
+export const instant = false;
 
 export default async function DashboardLayout({
   children,
@@ -14,5 +18,9 @@ export default async function DashboardLayout({
     redirect("/auth/login");
   }
 
-  return <AppShell>{children}</AppShell>;
+  return (
+    <Suspense fallback={null}>
+      <AppShell>{children}</AppShell>
+    </Suspense>
+  );
 }
