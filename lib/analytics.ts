@@ -20,11 +20,28 @@ export type AnalyticsSnapshot = {
   forms: FormCounts[];
   activeProjects: number;
   activeForms: number;
+  errorMessage?: string;
 };
 
 const emptyTotals = (): EventTotals => ({
   started: 0, saved: 0, restored: 0, succeeded: 0, failed: 0,
 });
+
+function emptySnapshot(errorMessage: string): AnalyticsSnapshot {
+  const now = new Date();
+  const todayUTC = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  return {
+    totals: emptyTotals(),
+    daily: Array.from({ length: 7 }, (_, index) => ({
+      ...emptyTotals(),
+      date: new Date(todayUTC - (6 - index) * 86400000).toISOString().slice(0, 10),
+    })),
+    forms: [],
+    activeProjects: 0,
+    activeForms: 0,
+    errorMessage,
+  };
+}
 
 type AggregateRow = {
   project_id: string;
@@ -49,7 +66,10 @@ export async function getAnalytics(): Promise<AnalyticsSnapshot> {
   if (userError || !user) throw new Error("Please sign in to view analytics.");
 
   const { data, error } = await supabase.rpc("get_form_event_counts", { p_days: 7 });
-  if (error) throw new Error("Could not load analytics: " + error.message);
+  if (error) {
+    console.error("[FormSaver] Analytics fetch failed:", error.code);
+    return emptySnapshot("Analytics is unavailable. Apply the form event analytics migration in Supabase and check the database connection.");
+  }
 
   const totals = emptyTotals();
   const forms = new Map<string, FormCounts>();
