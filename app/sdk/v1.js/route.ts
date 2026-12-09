@@ -1,28 +1,8 @@
-// Public SDK bootstrap: no form fields are read, stored, or transmitted here.
-// Browser form recovery and analytics will be implemented separately.
-const script = String.raw`(function () {
-  "use strict";
-  var tag = document.currentScript;
-  var projectKey = tag && tag.getAttribute("data-project-key");
+import { source } from "@/lib/sdk/browser-script";
 
-  if (!/^fs_pk_[0-9a-f]{32}$/.test(projectKey || "")) {
-    console.warn("[FormSaver] A valid data-project-key is required.");
-    return;
-  }
-
-  window.FormSaver = Object.freeze({
-    version: "0.1.0-bootstrap",
-    projectKey: projectKey,
-    ready: true
-  });
-
-  window.dispatchEvent(new CustomEvent("formsaver:ready", {
-    detail: { projectKey: projectKey }
-  }));
-})();`;
-
+// The SDK is a classic browser script to support plain HTML sites.
 export function GET() {
-  return new Response(script, {
+  return new Response(source, {
     status: 200,
     headers: {
       "Content-Type": "application/javascript; charset=utf-8",
