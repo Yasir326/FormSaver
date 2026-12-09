@@ -78,7 +78,8 @@ export default function RealAnalytics({
           {format(snapshot.activeProjects)} active projects · {format(snapshot.activeForms)} reporting forms
         </Typography>
       </Stack>
-      {!hasEvents && (
+      {snapshot.errorMessage && <Alert severity="warning" sx={{ mb: 3 }}>{snapshot.errorMessage}</Alert>}
+      {!hasEvents && !snapshot.errorMessage && (
         <Alert severity="info" sx={{ mb: 3 }}>
           No events received yet. Enable event reporting on your website project and use the test form.
           The analytics dashboard no longer displays sample data.
