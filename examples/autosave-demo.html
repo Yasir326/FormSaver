@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FormSaver SDK - Separate Website Demo</title>
+  <style>
+    body { font: 16px/1.6 system-ui, sans-serif; background: #f5f7f6; color: #18272c; padding: 30px 16px; }
+    main { max-width: 620px; margin: auto; background: white; border: 1px solid #dce6e2; padding: 30px; border-radius: 14px; }
+    label { display: block; font-weight: 600; margin: 18px 0 6px; }
+    input, textarea { display: block; box-sizing: border-box; width: 100%; padding: 12px; font: inherit; border: 1px solid #a7b8b1; border-radius: 8px; }
+    button { margin-top: 18px; padding: 10px 20px; color: white; background: #0f766e; border: none; border-radius: 8px; cursor: pointer; }
+    .note { font-size: 14px; color: #526467; }
+    #status { margin-top: 16px; font-size: 14px; font-weight: 600; }
+  </style>
+  <!-- Update data-project-key with the real key from FormSaver /app/projects/[id].
+       FormSaver should run at localhost:3000 for this separate-origin test. -->
+  <script defer src="http://localhost:3000/sdk/v1.js"
+    data-project-key="REPLACE_WITH_YOUR_PUBLIC_PROJECT_KEY"></script>
+</head>
+<body>
+  <main>
+    <h1>Contact form - separate website</h1>
+    <p>Type a name and message, then refresh this page. FormSaver should restore them.</p>
+    <p class="note">The test page runs on port 4173; FormSaver runs on 3000. Drafts remain in this website's localStorage, not in Supabase. Use non-sensitive test data only.</p>
+    <form id="contact-form" data-formsaver>
+      <label for="name">Name</label>
+      <input id="name" name="name" autocomplete="off">
+      <label for="message">Message</label>
+      <textarea id="message" name="message" rows="4"></textarea>
+      <label for="password">Password (never saved)</label>
+      <input id="password" name="password" type="password">
+      <button type="submit">Simulate successful submission</button>
+    </form>
+    <p id="status" role="status">Loading SDK...</p>
+    <p class="note">This demo simulates success without sending a request. On a real website, clear drafts only after your API confirms successful submission.</p>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      var status = document.getElementById("status");
+      var form = document.getElementById("contact-form");
+      if (!window.FormSaver || !window.FormSaver.attach) {
+        status.textContent = "SDK not loaded. Replace data-project-key with a real key and check FormSaver is running.";
+        return;
+      }
+      window.addEventListener("formsaver:restored", function () {
+        status.textContent = "Draft restored from this browser.";
+      });
+      window.addEventListener("formsaver:saved", function () {
+        status.textContent = "Draft saved locally.";
+      });
+      var draft = window.FormSaver.attach(form, {
+        formKey: "contact-demo",
+        allowedFields: ["name", "message"],
+        retentionDays: 7
+      });
+      if (status.textContent === "Loading SDK...") status.textContent = "Ready - type to autosave.";
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        // Demo-only: this button stands in for a successful server response.
+        draft.clear();
+        form.reset();
+        status.textContent = "Simulated success: local draft removed.";
+      });
+    });
+  </script>
+</body>
+</html>
