@@ -109,7 +109,8 @@ as $$
   from public.form_events e
   join public.projects p on p.id = e.project_id
   where p.user_id = (select auth.uid())
-    and e.created_at >= (pg_catalog.now() - (least(greatest(coalesce(p_days,7),1),30) * interval '1 day'))
+    and e.created_at >= ((pg_catalog.date_trunc('day', pg_catalog.now() at time zone 'UTC')
+      - ((least(greatest(coalesce(p_days,7),1),30) - 1) * interval '1 day')) at time zone 'UTC')
   group by e.project_id, p.name, e.form_key, e.event_type, (e.created_at at time zone 'UTC')::date
   order by event_day asc;
 $$;
