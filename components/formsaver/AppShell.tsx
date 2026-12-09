@@ -65,14 +65,14 @@ export default function AppShell({ children }: { children: ReactNode }) {
     <List sx={{ px: 1.2, py: 0 }}>{menu.map(item => {
       const active = pathname === item.path || (item.path !== '/app' && pathname.startsWith(item.path + '/'));
       return <ListItemButton key={item.path} component={Link} href={item.path} onClick={() => setOpen(false)} selected={active} sx={{ minHeight: 42, borderRadius: 1.2, mb: .4, color: active ? '#FFFFFF' : '#C3CECC', bgcolor: active ? '#2A4649' : 'transparent', '&.Mui-selected': { bgcolor: '#2A4649' }, '&:hover': { bgcolor: '#284247' } }}>
-        <ListItemIcon sx={{ minWidth: 38 }}><Image src={item.icon} alt="" width={24} height={24} style={{ objectFit: 'contain' }} /></ListItemIcon><ListItemText primary={item.label} sx={{ fontWeight: active ? 700 : 550, fontSize: '.85rem' }} />
+        <ListItemIcon sx={{ minWidth: 38 }}><Image src={item.icon} alt="" width={24} height={24} style={{ objectFit: 'contain' }} /></ListItemIcon><ListItemText primary={item.label} primaryTypographyProps={{ fontSize: '0.85rem', lineHeight: 1.45, fontWeight: active ? 700 : 550 }} />
         {item.label === 'Alerts' && <Box sx={{ bgcolor: '#B55E4D', color: '#fff', borderRadius: '6px', fontSize: 11, px: .8, py: .1 }}>2</Box>}
       </ListItemButton>;
     })}</List>
     <Divider sx={{ borderColor: '#30474A', mx: 2, my: 2 }} />
     <Typography sx={{ fontSize: 10, fontWeight: 800, px: 3, pb: 1, opacity: .42, letterSpacing: '.11em' }}>ACCOUNT</Typography>
     <List sx={{ px: 1.2, py: 0 }}>{more.map(item => <ListItemButton key={item.path} component={Link} href={item.path} onClick={() => setOpen(false)} selected={pathname === item.path} sx={{ minHeight: 42, borderRadius: 1.2, mb: .4, color: '#C3CECC', '&.Mui-selected': { bgcolor: '#2A4649', color: '#fff' }, '&:hover': { bgcolor: '#284247' } }}>
-      <ListItemIcon sx={{ minWidth: 38 }}><Image src={item.icon} alt="" width={24} height={24} style={{ objectFit: 'contain' }} /></ListItemIcon><ListItemText primary={item.label} sx={{ fontSize: '.85rem' }} />
+      <ListItemIcon sx={{ minWidth: 38 }}><Image src={item.icon} alt="" width={24} height={24} style={{ objectFit: 'contain' }} /></ListItemIcon><ListItemText primary={item.label} primaryTypographyProps={{ fontSize: '0.85rem', lineHeight: 1.45, fontWeight: pathname === item.path ? 700 : 550 }} />
     </ListItemButton>)}</List>
     <Box sx={{ flexGrow: 1 }} />
     <Box sx={{ px: 2.5, pb: 3, pt: 2 }}>
