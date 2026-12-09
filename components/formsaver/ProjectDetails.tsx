@@ -21,7 +21,25 @@ type Project = {
 
 export default function ProjectDetails({ project, baseUrl }: { project: Project; baseUrl: string }) {
   const [notice, setNotice] = useState("");
-  const snippet = `<!-- Add before the closing body tag on your website -->\n<script\n  defer\n  src="${baseUrl}/sdk/v1.js"\n  data-project-key="${project.public_key}"\n></script>`;
+  const snippet = `<!-- Put this on a website page containing a form with data-formsaver -->
+<script
+  defer
+  src="${baseUrl}/sdk/v1.js"
+  data-project-key="${project.public_key}"
+></script>
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var form = document.querySelector("form[data-formsaver]");
+  if (!form || !window.FormSaver) return;
+
+  var draft = window.FormSaver.attach(form, {
+    formKey: "contact",
+    allowedFields: ["name", "message"],
+    retentionDays: 7
+  });
+  // After your server CONFIRMS successful submission, call draft.clear().
+});
+</script>`;
 
   async function copy(value: string, successMessage: string) {
     try {
@@ -77,7 +95,7 @@ export default function ProjectDetails({ project, baseUrl }: { project: Project;
             {project.platform === "Web" ? (
               <>
                 <Typography color="text.secondary" variant="body2" sx={{ mb: 2 }}>
-                  Add this script to your website. During local development, localhost is accessible only on your own computer.
+                  Add this to a page containing a form with data-formsaver. The approved inputs must have name="name" and name="message", or change the allowedFields list to match your own non-sensitive field names. Localhost only works on your computer.
                 </Typography>
                 <Stack direction="row" sx={{ justifyContent: "space-between", alignItems: "center", mb: 1 }}>
                   <Typography variant="body2" fontWeight={700}>Installation snippet</Typography>
@@ -95,7 +113,7 @@ export default function ProjectDetails({ project, baseUrl }: { project: Project;
                   window.FormSaver?.ready
                 </Box>
                 <Typography color="text.secondary" variant="body2" sx={{ mt: 1.5 }}>
-                  A result of true confirms only that the bootstrap script loaded. It does not yet validate a real connection or track forms.
+                  true confirms the script loaded. Type in the approved fields, refresh the page and check that the draft returns. Form data stays in this browser; no analytics events are sent.
                 </Typography>
               </>
             ) : (
@@ -104,7 +122,7 @@ export default function ProjectDetails({ project, baseUrl }: { project: Project;
               </Alert>
             )}
             <Alert severity="warning" sx={{ mt: 3 }}>
-              Form autosave, recovery, and event ingestion are not implemented yet. This loader must not collect or transmit form fields.
+              Autosave and restore work only for explicitly allowed fields. Drafts are stored unencrypted in this browser (7 days by default), so avoid sensitive data and shared-device workflows. Call draft.clear() only after confirmed success. No analytics or cloud sync is implemented.
             </Alert>
           </CardContent>
         </Card>
