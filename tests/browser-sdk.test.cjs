@@ -25,7 +25,12 @@ function form(controls) {
 function runtime(storage = new Map(), projectKey = KEY) {
   const events = {};
   const seen = [];
+  const requests = [];
   const win = {
+    fetch(url, init) {
+      requests.push({ url, body: JSON.parse(init.body), init });
+      return Promise.resolve({ ok: true });
+    },
     localStorage: {
       getItem(k) { return storage.get(k) ?? null; },
       setItem(k, v) { storage.set(k, v); },
@@ -38,12 +43,12 @@ function runtime(storage = new Map(), projectKey = KEY) {
     HTMLSelectElement: { prototype: {} },
   };
   vm.runInNewContext(source, {
-    window: win, document: { currentScript: { getAttribute: () => projectKey } },
-    console: { warn() {} }, Date, setTimeout, clearTimeout,
+    window: win, document: { currentScript: { src: "https://formsaver.net/sdk/v1.js", getAttribute: () => projectKey } },
+    console: { warn() {} }, Date, URL, setTimeout, clearTimeout,
     Event: class { constructor(type) { this.type = type; } },
     CustomEvent: class { constructor(type, options) { this.type = type; this.detail = options.detail; } },
   });
-  return { win, seen, storage };
+  return { win, seen, storage, requests };
 }
 
 test('opt-in autosave and reload restore', async () => {
@@ -97,4 +102,53 @@ test('expired drafts are deleted and project keys are isolated', () => {
   assert.equal(name.value, ''); assert.equal(storage.size, 0);
   const other = runtime(storage, 'fs_pk_' + 'b'.repeat(32));
   assert.ok(other.win.FormSaver);
+});
+
+test('event reporting requires opt-in and never includes answers', () => {
+  const r = runtime(); const name = control('name');
+  const f = form([name]);
+  const draft = r.win.FormSaver.attach(f, { formKey: 'contact', allowedFields: ['name'] });
+  name.value = 'PRIVATE ANSWER';
+  f.fire('input', name);
+  draft.save();
+  draft.clear();
+  assert.equal(r.requests.length, 0, 'analytics is disabled unless explicitly enabled');
+
+  const r2 = runtime(); const input = control('name');
+  const f2 = form([input]);
+  const reporting = r2.win.FormSaver.attach(f2, {
+    formKey: 'contact', allowedFields: ['name'], reportEvents: true,
+  });
+  input.value = 'PRIVATE ANSWER';
+  f2.fire('input', input);
+  reporting.save();
+  reporting.reportFailure();
+  reporting.clear();
+  assert.deepEqual(
+    r2.requests.map((request) => request.body.eventType),
+    ['form_started', 'draft_saved', 'submission_failed', 'submission_succeeded'],
+  );
+  for (const request of r2.requests) {
+    assert.equal(request.url, 'https://formsaver.net/api/events');
+    assert.equal(request.init.credentials, 'omit');
+    assert.deepEqual(Object.keys(request.body).sort(), ['eventType', 'formKey', 'projectKey']);
+    assert.ok(!JSON.stringify(request.body).includes('PRIVATE ANSWER'));
+  }
+});
+
+test('a restored draft reports only draft_restored when opted in', () => {
+  const storage = new Map();
+  storage.set('formsaver:v1:' + KEY + ':contact', JSON.stringify({
+    v: 1,
+    expiresAt: Date.now() + 10000,
+    fields: { name: { kind: 'text', value: 'PERSONAL CONTENT' } },
+  }));
+  const r = runtime(storage);
+  const name = control('name');
+  r.win.FormSaver.attach(form([name]), {
+    formKey: 'contact', allowedFields: ['name'], reportEvents: true,
+  });
+  assert.equal(name.value, 'PERSONAL CONTENT');
+  assert.deepEqual(r.requests.map((request) => request.body.eventType), ['draft_restored']);
+  assert.ok(!JSON.stringify(r.requests).includes('PERSONAL CONTENT'));
 });

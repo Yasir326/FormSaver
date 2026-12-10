@@ -21,8 +21,12 @@ const steps = [
     text: 'Type into allowed fields and refresh. Drafts stay in that website’s localStorage and expire after seven days by default.',
   },
   {
+    title: 'Enable event-only analytics',
+    text: 'Set reportEvents: true and ensure the project website hostname matches the site. No answers are sent.',
+  },
+  {
     title: 'Clear after confirmed success',
-    text: 'Call the returned draft controller’s clear() method only after your server confirms the submission succeeded.',
+    text: 'Call clear() only after confirmed success, or reportFailure() after a confirmed failure. These trigger events when reporting is enabled.',
   },
 ];
 
@@ -59,7 +63,7 @@ export default function Integrations() {
               </Stack>
               <Button component={Link} href="/app/projects" variant="contained">View projects and installation code</Button>
               <Alert severity="info" variant="outlined" sx={{ mt: 3 }}>
-                Drafts are stored in plaintext on the visitor’s browser, not in Supabase. Do not allow passwords, payment information or sensitive content. Analytics and cloud sync are not available yet.
+                Drafts stay in plaintext on the visitor’s browser, not Supabase. When enabled, analytics sends only event types and project/form identifiers. Avoid passwords, payment information and sensitive content. Cloud sync is not available.
               </Alert>
             </>
           ) : (

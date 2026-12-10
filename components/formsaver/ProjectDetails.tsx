@@ -1,9 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { updateProjectDomain } from "@/app/app/projects/[id]/actions";
 import Link from "next/link";
 import {
-  Alert, Box, Button, Card, CardContent, Chip, Divider, Snackbar, Stack, Typography,
+  Alert, Box, Button, Card, CardContent, Chip, Divider, Snackbar, Stack, TextField, Typography,
 } from "@mui/material";
 import ArrowBackRounded from "@mui/icons-material/ArrowBackRounded";
 import ContentCopyRounded from "@mui/icons-material/ContentCopyRounded";
@@ -21,6 +23,21 @@ type Project = {
 
 export default function ProjectDetails({ project, baseUrl }: { project: Project; baseUrl: string }) {
   const [notice, setNotice] = useState("");
+  const router = useRouter();
+  const [domain, setDomain] = useState(project.domain || "");
+  const [domainError, setDomainError] = useState("");
+  const [pending, startTransition] = useTransition();
+
+  function saveDomain() {
+    setDomainError("");
+    startTransition(async () => {
+      const result = await updateProjectDomain({ id: project.id, domain });
+      if (!result.ok) { setDomainError(result.error); return; }
+      setDomain(result.domain);
+      setNotice("Website domain updated.");
+      router.refresh();
+    });
+  }
   const snippet = `<!-- Put this on a website page containing a form with data-formsaver -->
 <script
   defer
@@ -35,7 +52,8 @@ document.addEventListener("DOMContentLoaded", function () {
   var draft = window.FormSaver.attach(form, {
     formKey: "contact",
     allowedFields: ["name", "message"],
-    retentionDays: 7
+    retentionDays: 7,
+    reportEvents: true // Opt in to event-only analytics
   });
   // After your server CONFIRMS successful submission, call draft.clear().
 });
@@ -67,6 +85,17 @@ document.addEventListener("DOMContentLoaded", function () {
             <Stack spacing={1.5}>
               <Detail label="Platform" value={project.platform === "Web" ? "Website" : "Mobile app"} />
               <Detail label="Domain or app identifier" value={project.domain || "Not configured"} />
+              {project.platform === "Web" && (
+                <Stack spacing={1.1} sx={{ pt: 1 }}>
+                  <Typography variant="body2" fontWeight={700}>Analytics website hostname</Typography>
+                  <Typography variant="caption" color="text.secondary">Use the hostname of the site containing your form (such as example.com). For the local demo on port 4173, enter localhost.</Typography>
+                  {domainError && <Alert severity="error">{domainError}</Alert>}
+                  <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5}>
+                    <TextField size="small" value={domain} onChange={(event) => setDomain(event.target.value)} placeholder="example.com" fullWidth disabled={pending} />
+                    <Button variant="outlined" onClick={saveDomain} disabled={pending || !domain.trim() || domain.trim() === project.domain}>{pending ? "Saving…" : "Save domain"}</Button>
+                  </Stack>
+                </Stack>
+              )}
               <Detail label="Project ID" value={project.id} />
               <Detail label="Created" value={new Date(project.created_at).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "short", year: "numeric" })} />
             </Stack>
@@ -113,7 +142,7 @@ document.addEventListener("DOMContentLoaded", function () {
                   window.FormSaver?.ready
                 </Box>
                 <Typography color="text.secondary" variant="body2" sx={{ mt: 1.5 }}>
-                  true confirms the script loaded. Type in the approved fields, refresh the page and check that the draft returns. Form data stays in this browser; no analytics events are sent.
+                  true confirms the script loaded. Type in approved fields, refresh and check that the draft returns. With reportEvents enabled and a matching website domain, event counts will appear on the dashboard. Form data itself stays in this browser.
                 </Typography>
               </>
             ) : (
@@ -122,7 +151,7 @@ document.addEventListener("DOMContentLoaded", function () {
               </Alert>
             )}
             <Alert severity="warning" sx={{ mt: 3 }}>
-              Autosave and restore work only for explicitly allowed fields. Drafts are stored unencrypted in this browser (7 days by default), so avoid sensitive data and shared-device workflows. Call draft.clear() only after confirmed success. No analytics or cloud sync is implemented.
+              Only explicitly allowed fields are saved. Browser drafts are unencrypted, so avoid sensitive data and shared devices. Analytics sends event names and project/form keys only, not answers. Call draft.clear() only after confirmed success; use draft.reportFailure() after a confirmed failure. No cloud sync is implemented.
             </Alert>
           </CardContent>
         </Card>
